@@ -1,0 +1,34 @@
+[
+  {
+    "id": "wt-sed-0",
+    "brand": "Hydronix ™",
+    "name": "SERIE SDC - Filtros para Sedimento",
+    "description": "Los filtros Hydronix™ Serie SDC de 2.5” con su diseño sin núcleo representan una solución económica para la pre filtración en múltiples aplicaciones. Comúnmente son utilizados para la pre filtración en sistemas de OI (Ósmosis Inversa) y post filtración para filtros de Carbón Activado Granular (GAC). También son utilizados para aplicaciones como maquinas de hielo, maquinas de café, aplicaciones analíticas, destilerías y otras.",
+    "imageUrl": "https://watertec.com.mx/images/prod/hydronix-sdc.jpg",
+    "features": [
+      "Certificado bajo la norma NSF 42, 61 y 372, material aprobado por la FDA",
+      "100% Polipropileno de alta pureza.",
+      "Alta resistencia a químicos.",
+      "Capas de filtración, flujo de afuera hacia adentro resulta en una vida útil extendida."
+    ],
+    "category": "Filtros para Sedimentos",
+    "type": "industrial",
+    "basePrice": 1202
+  },
+  {
+    "id": "wt-sed-1",
+    "brand": "GE POWER & WATER",
+    "name": "SERIE HYTREX - Filtros para Sedimento",
+    "description": "La pureza y la fiabilidad de los filtros Hytrex de cartucho aseguran resultados consistentes, una y otra vez. Micro fibras unidas térmicamente crean una fuerte cartucho de seguro que atrapa partículas en toda su profundidad.",
+    "imageUrl": "https://watertec.com.mx/images/prod/ge-hytrex.jpg",
+    "features": [
+      "Rápido enjuague en marcha en aplicaciones de alta pureza",
+      "Código de Regulaciones Federales 174.5 y subpartes pertinentes de 177",
+      "Amplia compatibilidad química",
+      "Embalaje automatizado para un producto acabado limpio"
+    ],
+    "category": "Filtros para Sedimentos",
+    "type": "industrial",
+    "basePrice": 1398
+  }
+]
