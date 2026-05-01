@@ -6,31 +6,29 @@ import Image from "next/image";
 import HeroCondensation from "./HeroCondensation";
 
 export default function HeroSection() {
-  // clarity animates the RIGHT side of the image from blurred → clear
-  // The LEFT (copy) side stays permanently frosted regardless
+  // 0 = start (blurred everywhere), 1 = fully revealed on the right
   const [clarity, setClarity] = useState(0);
 
   useEffect(() => {
     let start: number | null = null;
-    const DURATION = 3400;
-
+    const DURATION = 3200;
     const animate = (ts: number) => {
       if (!start) start = ts;
       const t = Math.min((ts - start) / DURATION, 1);
-      const eased = 1 - Math.pow(1 - t, 3);
-      setClarity(eased);
+      setClarity(1 - Math.pow(1 - t, 3)); // ease-out cubic
       if (t < 1) requestAnimationFrame(animate);
     };
     const raf = requestAnimationFrame(animate);
     return () => cancelAnimationFrame(raf);
   }, []);
 
-  // Right-side blur weakens as clarity grows; left side stays locked at 20px
-  const rightBlurPx = Math.round(18 * (1 - clarity));
+  // Blur weakens from 14px → ~4px across the full width as clarity rises
+  // Left side retains a minimum 4px blur always (keeps text readable without being harsh)
+  const blurPx = Math.round(14 - clarity * 10);
 
   return (
     <section className="relative w-full min-h-[90vh] flex items-center overflow-hidden pt-[52px] md:pt-[56px]">
-      {/* ── Background image — full bleed ── */}
+      {/* ── Background image ── */}
       <Image
         src="/hero-trapura-system.png"
         alt="Sistema de tratamiento de agua Trapura"
@@ -39,67 +37,55 @@ export default function HeroSection() {
         priority
       />
 
-      {/* ── Permanent dark + frosted panel covering the COPY AREA ─────────────
-          This never changes with clarity — it ensures text always pops.
-          Covers roughly left 55% of the screen.
-      ────────────────────────────────────────────────────────────────────── */}
-      {/* Dark gradient anchored left */}
+      {/* ── Dark overlay — strong left, fades right (matches original feel) ── */}
       <div
         className="absolute inset-0 z-10"
         style={{
           background: `linear-gradient(to right,
-            rgba(8,16,36,0.92) 0%,
-            rgba(8,16,36,0.85) 30%,
-            rgba(8,16,36,0.60) 52%,
-            rgba(8,16,36,0.10) 72%,
+            rgba(8,16,36,0.85) 0%,
+            rgba(8,16,36,${0.60 - clarity * 0.15}) 40%,
+            rgba(8,16,36,${0.22 - clarity * 0.16}) 65%,
             rgba(8,16,36,0.00) 100%)`,
         }}
       />
 
-      {/* Permanent blur layer — left 55%, hard edge at 60% */}
+      {/* ── Animated blur layer — gradient mask, retreats rightward ── */}
       <div
         className="absolute inset-0 z-20"
         style={{
-          backdropFilter: "blur(20px)",
-          WebkitBackdropFilter: "blur(20px)",
-          WebkitMaskImage:
-            "linear-gradient(to right, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 45%, rgba(0,0,0,0.5) 58%, rgba(0,0,0,0) 65%)",
-          maskImage:
-            "linear-gradient(to right, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 45%, rgba(0,0,0,0.5) 58%, rgba(0,0,0,0) 65%)",
+          backdropFilter: `blur(${blurPx}px)`,
+          WebkitBackdropFilter: `blur(${blurPx}px)`,
+          // Mask: fully opaque (blurred) on left, fades to transparent on right.
+          // As clarity rises, the opaque zone shrinks inward so the right clears first.
+          WebkitMaskImage: `linear-gradient(to right,
+            rgba(0,0,0,1) 0%,
+            rgba(0,0,0,1) ${20 + clarity * 10}%,
+            rgba(0,0,0,${0.85 - clarity * 0.55}) ${42 + clarity * 14}%,
+            rgba(0,0,0,${0.35 - clarity * 0.35}) ${62 + clarity * 10}%,
+            rgba(0,0,0,0) 100%)`,
+          maskImage: `linear-gradient(to right,
+            rgba(0,0,0,1) 0%,
+            rgba(0,0,0,1) ${20 + clarity * 10}%,
+            rgba(0,0,0,${0.85 - clarity * 0.55}) ${42 + clarity * 14}%,
+            rgba(0,0,0,${0.35 - clarity * 0.35}) ${62 + clarity * 10}%,
+            rgba(0,0,0,0) 100%)`,
         }}
       />
 
-      {/* ── Animated clarity reveal — RIGHT side only ─────────────────────── */}
-      {rightBlurPx > 0 && (
-        <div
-          className="absolute inset-0 z-21"
-          style={{
-            backdropFilter: `blur(${rightBlurPx}px)`,
-            WebkitBackdropFilter: `blur(${rightBlurPx}px)`,
-            WebkitMaskImage:
-              "linear-gradient(to right, rgba(0,0,0,0) 55%, rgba(0,0,0,0.6) 65%, rgba(0,0,0,1) 100%)",
-            maskImage:
-              "linear-gradient(to right, rgba(0,0,0,0) 55%, rgba(0,0,0,0.6) 65%, rgba(0,0,0,1) 100%)",
-          }}
-        />
-      )}
-
-      {/* ── Condensation canvas — over the frosted left panel ────────────────
-          Always active, always visible. Masked to the left/blurred half.
-      ────────────────────────────────────────────────────────────────────── */}
+      {/* ── Condensation canvas — over the blurred left region ── */}
       <div
         className="absolute inset-0 z-25 pointer-events-none"
         style={{
           WebkitMaskImage:
-            "linear-gradient(to right, rgba(0,0,0,1) 0%, rgba(0,0,0,0.9) 40%, rgba(0,0,0,0.2) 62%, rgba(0,0,0,0) 72%)",
+            "linear-gradient(to right, rgba(0,0,0,1) 0%, rgba(0,0,0,0.85) 38%, rgba(0,0,0,0.2) 60%, rgba(0,0,0,0) 72%)",
           maskImage:
-            "linear-gradient(to right, rgba(0,0,0,1) 0%, rgba(0,0,0,0.9) 40%, rgba(0,0,0,0.2) 62%, rgba(0,0,0,0) 72%)",
+            "linear-gradient(to right, rgba(0,0,0,1) 0%, rgba(0,0,0,0.85) 38%, rgba(0,0,0,0.2) 60%, rgba(0,0,0,0) 72%)",
         }}
       >
         <HeroCondensation />
       </div>
 
-      {/* ── Copy — always on top ─────────────────────────────────────────── */}
+      {/* ── Copy ── */}
       <div className="relative z-30 w-full max-w-[1400px] mx-auto px-6 md:px-12 py-20">
         <div className="max-w-2xl flex flex-col items-start">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-xs font-semibold text-white/80 mb-5 tracking-wide uppercase backdrop-blur-sm">
