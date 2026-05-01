@@ -6,35 +6,31 @@ import Image from "next/image";
 import HeroCondensation from "./HeroCondensation";
 
 export default function HeroSection() {
-  // clarity goes from 0 (fully condensed/blurred) to 1 (fully clear)
-  // over ~3 seconds after mount
+  // clarity animates the RIGHT side of the image from blurred → clear
+  // The LEFT (copy) side stays permanently frosted regardless
   const [clarity, setClarity] = useState(0);
 
   useEffect(() => {
     let start: number | null = null;
-    const DURATION = 3200; // ms — total reveal time
+    const DURATION = 3400;
 
     const animate = (ts: number) => {
       if (!start) start = ts;
-      const elapsed = ts - start;
-      // ease-out cubic: fast at first, slows to a stop
-      const t = Math.min(elapsed / DURATION, 1);
+      const t = Math.min((ts - start) / DURATION, 1);
       const eased = 1 - Math.pow(1 - t, 3);
       setClarity(eased);
       if (t < 1) requestAnimationFrame(animate);
     };
-
     const raf = requestAnimationFrame(animate);
     return () => cancelAnimationFrame(raf);
   }, []);
 
-  // The blur div uses the same gradient-mask CSS class as before.
-  // We additionally reduce its backdrop-filter strength as clarity increases.
-  const blurPx = Math.round(16 * (1 - clarity));
+  // Right-side blur weakens as clarity grows; left side stays locked at 20px
+  const rightBlurPx = Math.round(18 * (1 - clarity));
 
   return (
     <section className="relative w-full min-h-[90vh] flex items-center overflow-hidden pt-[52px] md:pt-[56px]">
-      {/* Background image — full bleed */}
+      {/* ── Background image — full bleed ── */}
       <Image
         src="/hero-trapura-system.png"
         alt="Sistema de tratamiento de agua Trapura"
@@ -43,56 +39,67 @@ export default function HeroSection() {
         priority
       />
 
-      {/* Dark overlay — gradually lightens on the right as clarity increases */}
+      {/* ── Permanent dark + frosted panel covering the COPY AREA ─────────────
+          This never changes with clarity — it ensures text always pops.
+          Covers roughly left 55% of the screen.
+      ────────────────────────────────────────────────────────────────────── */}
+      {/* Dark gradient anchored left */}
       <div
         className="absolute inset-0 z-10"
         style={{
           background: `linear-gradient(to right,
-            rgba(15,23,42,0.82) 0%,
-            rgba(15,23,42,${0.52 - clarity * 0.18}) 45%,
-            rgba(15,23,42,${0.12 - clarity * 0.10}) 100%)`,
+            rgba(8,16,36,0.92) 0%,
+            rgba(8,16,36,0.85) 30%,
+            rgba(8,16,36,0.60) 52%,
+            rgba(8,16,36,0.10) 72%,
+            rgba(8,16,36,0.00) 100%)`,
         }}
       />
 
-      {/* Blur layer — fades out right-ward AND weakens as clarity increases */}
+      {/* Permanent blur layer — left 55%, hard edge at 60% */}
       <div
-        className="absolute inset-0 z-20 hero-blur-mask"
+        className="absolute inset-0 z-20"
         style={{
-          backdropFilter: `blur(${blurPx}px)`,
-          WebkitBackdropFilter: `blur(${blurPx}px)`,
-          // As clarity increases, shrink the opaque part of the mask inward
-          WebkitMaskImage: `linear-gradient(to right,
-            rgba(0,0,0,${1 - clarity * 0.1}) 0%,
-            rgba(0,0,0,${0.9 - clarity * 0.6}) ${30 + clarity * 20}%,
-            rgba(0,0,0,${0.4 - clarity * 0.4}) ${60 + clarity * 20}%,
-            rgba(0,0,0,0) 100%)`,
-          maskImage: `linear-gradient(to right,
-            rgba(0,0,0,${1 - clarity * 0.1}) 0%,
-            rgba(0,0,0,${0.9 - clarity * 0.6}) ${30 + clarity * 20}%,
-            rgba(0,0,0,${0.4 - clarity * 0.4}) ${60 + clarity * 20}%,
-            rgba(0,0,0,0) 100%)`,
+          backdropFilter: "blur(20px)",
+          WebkitBackdropFilter: "blur(20px)",
+          WebkitMaskImage:
+            "linear-gradient(to right, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 45%, rgba(0,0,0,0.5) 58%, rgba(0,0,0,0) 65%)",
+          maskImage:
+            "linear-gradient(to right, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 45%, rgba(0,0,0,0.5) 58%, rgba(0,0,0,0) 65%)",
         }}
       />
 
-      {/* Condensation / water droplet canvas — only on the blurred left region */}
+      {/* ── Animated clarity reveal — RIGHT side only ─────────────────────── */}
+      {rightBlurPx > 0 && (
+        <div
+          className="absolute inset-0 z-21"
+          style={{
+            backdropFilter: `blur(${rightBlurPx}px)`,
+            WebkitBackdropFilter: `blur(${rightBlurPx}px)`,
+            WebkitMaskImage:
+              "linear-gradient(to right, rgba(0,0,0,0) 55%, rgba(0,0,0,0.6) 65%, rgba(0,0,0,1) 100%)",
+            maskImage:
+              "linear-gradient(to right, rgba(0,0,0,0) 55%, rgba(0,0,0,0.6) 65%, rgba(0,0,0,1) 100%)",
+          }}
+        />
+      )}
+
+      {/* ── Condensation canvas — over the frosted left panel ────────────────
+          Always active, always visible. Masked to the left/blurred half.
+      ────────────────────────────────────────────────────────────────────── */}
       <div
         className="absolute inset-0 z-25 pointer-events-none"
         style={{
-          // Mask the condensation so it only shows in the blurred left area
-          WebkitMaskImage: `linear-gradient(to right,
-            rgba(0,0,0,1) 0%,
-            rgba(0,0,0,0.7) 35%,
-            rgba(0,0,0,0) 70%)`,
-          maskImage: `linear-gradient(to right,
-            rgba(0,0,0,1) 0%,
-            rgba(0,0,0,0.7) 35%,
-            rgba(0,0,0,0) 70%)`,
+          WebkitMaskImage:
+            "linear-gradient(to right, rgba(0,0,0,1) 0%, rgba(0,0,0,0.9) 40%, rgba(0,0,0,0.2) 62%, rgba(0,0,0,0) 72%)",
+          maskImage:
+            "linear-gradient(to right, rgba(0,0,0,1) 0%, rgba(0,0,0,0.9) 40%, rgba(0,0,0,0.2) 62%, rgba(0,0,0,0) 72%)",
         }}
       >
-        <HeroCondensation clarity={clarity} className="z-25" />
+        <HeroCondensation />
       </div>
 
-      {/* Copy — sits on top of everything */}
+      {/* ── Copy — always on top ─────────────────────────────────────────── */}
       <div className="relative z-30 w-full max-w-[1400px] mx-auto px-6 md:px-12 py-20">
         <div className="max-w-2xl flex flex-col items-start">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-xs font-semibold text-white/80 mb-5 tracking-wide uppercase backdrop-blur-sm">
