@@ -88,19 +88,22 @@ export default function HeroSection() {
             Diagnóstico, equipos e instalación profesional para hogares, comercios e industrias que no pueden darse el lujo de equivocarse.
           </p>
 
-          <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
+          <div className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto">
             <Link
               href="/contacto"
-              className="px-7 py-3 rounded-full bg-[#0ea5e9] hover:bg-[#0284c7] text-white font-bold text-sm text-center transition-all shadow-[0_4px_24px_rgba(14,165,233,0.4)]"
+              className="px-8 py-3.5 rounded-full bg-[#0ea5e9] hover:bg-[#0284c7] text-white font-bold text-sm text-center transition-all shadow-[0_4px_24px_rgba(14,165,233,0.4)]"
             >
               Solicitar diagnóstico técnico
             </Link>
-            <Link
-              href="/contacto"
-              className="px-7 py-3 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold text-sm text-center transition-all border border-white/30 backdrop-blur-sm"
+            <a
+              href="tel:6142353099"
+              className="flex items-center gap-2 text-white/70 hover:text-white text-sm font-medium transition-colors"
             >
-              Agenda tu consulta
-            </Link>
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
+              </svg>
+              614 235 3099
+            </a>
           </div>
 
           <div className="mt-6 flex items-center gap-3 text-xs text-white/60 font-medium">
