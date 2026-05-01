@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import HeroCondensation from "./HeroCondensation";
 
 export default function HeroSection() {
   // 0 = start (blurred everywhere), 1 = fully revealed on the right
@@ -72,19 +71,6 @@ export default function HeroSection() {
         }}
       />
 
-      {/* ── Condensation canvas — over the blurred left region ── */}
-      <div
-        className="absolute inset-0 z-25 pointer-events-none"
-        style={{
-          WebkitMaskImage:
-            "linear-gradient(to right, rgba(0,0,0,1) 0%, rgba(0,0,0,0.85) 38%, rgba(0,0,0,0.2) 60%, rgba(0,0,0,0) 72%)",
-          maskImage:
-            "linear-gradient(to right, rgba(0,0,0,1) 0%, rgba(0,0,0,0.85) 38%, rgba(0,0,0,0.2) 60%, rgba(0,0,0,0) 72%)",
-        }}
-      >
-        <HeroCondensation />
-      </div>
-
       {/* ── Copy ── */}
       <div className="relative z-30 w-full max-w-[1400px] mx-auto px-6 md:px-12 py-20">
         <div className="max-w-2xl flex flex-col items-start">
@@ -113,7 +99,7 @@ export default function HeroSection() {
               href="/contacto"
               className="px-7 py-3 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold text-sm text-center transition-all border border-white/30 backdrop-blur-sm"
             >
-              Hablar con un especialista
+              Agenda tu consulta
             </Link>
           </div>
 
